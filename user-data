@@ -17,7 +17,7 @@ hostname: fedora
 timezone: US/Alaska
 
 ssh_authorized_keys:
- - ssh-rsa AAAAB3NzaC1yc2EAAAABIwAAAYEAnNqVrt71AKSIMmSAIONBx4jIEK0IIZF5fSAaB9kI4oOK+t7aSTKAZwwgKHWJ536XFdR3Ql5Xi0r2CuUEf1GVEagAxLZTXRuim5UGmS63rfSxGwq9JQVg5WDbN5ilnGxSmqsD77SApvmffcO/T2zZWd+rrjMWWRi9zQwRdQRm60bc69ajJbjIJd8SCXIggUPzTkUz5Sca7dhdffcMpGR9bdexFln+YSli1ohtvs2zVBM4ncpufGS+Auax8+gQNr32QeSszlKuKsXYorZ9gl+Z8s62mX5yCXIrH2hWoHsCTUX38iVM8/wI6sPVosarkng7mPOOQLy5k50Y0cb9FRQGlrvmQqsc3fI7tC1fblhKL0HaY844kIZRHwFuOI04ik+b8Swdjed6+FH/RIKppuOY+qfdmv8gcX4ZhpbKg+JN+u5Xy5awpUFqhsbBdCz0MvLNPKEbDNCFokX8nL0HqGeABk2DOJ1+IOFz5pIiCL31LTVGTQ0AwXp3nkaHZykJNrcB Authentication from lam@laptop.lam1.us
+ - ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQCaV5F+/XJcvBO8OsDjou+PUOwSWbym8fnv9Myvpz6bxR4ZrR5OxGUE0Fz4dkBAvzZwauVqrRyeVxSjN1iAJSPSu1pjGHyk0+WXOjFZl2mnpdvlaGawmBppZxXDqDFKCS299ebULta4Skpi6VgZLdBPAKh81LfR67rT0g4GfBrulmuqbF4JMroPTIumaeYatHkbbkZs9+cygB8CaVfHCXeq4F23fO3nZdN3uwT12Myf0ENrq+GMUzo6WI5dEILnhR8yFr7LWjNCyww8s6KQUWzUaaSjJonRHXvrzY3iC5N1qmOCVTuPcTJ+FHQcnArK3nlcpfINqCb5R3y1LtlqXTROEH7PIS+3/3Sc/wRvAmwhE6bJY33FzxIYDwAA9HkiYP2rZNr+SF98pCdIaUSB7pCNJ+hq3APYxdXBprTRc6eYKgFfozhb8TNFAvmpLB+hKODce1sSEqD83vj1VMJAe+n9hJHcrWjMBdCRJ4YovzTih0lFC871vyu1pIhYbAd9pxzYU4yz8R6+pCKQ/6DKRZi+nniN9pAExowJrWq6vM7IDVYVq0vshdsPQ0KTp0/lVpzkITiT+3Z76aBwYGIMrn88plusGH+mKClErPy681POWE8J6m+ujTESPbr7DtHpVyaakZuj3Nx0Z9tfgxuVI48VT9YgjriRy7bem8bW2psf5w== mint@ak19
 
 runcmd:
  - keyName="qemu-lam-fedora"
@@ -66,28 +66,22 @@ runcmd:
  - echo 'QEMU LAM Add localhost to known_hosts'
  - ssh-keyscan -t ed25519 localhost >> /etc/ssh/ssh_known_hosts
  - echo
- - echo 'QEMU LAM Create git user'
- - groupadd -g 206 staff
- - useradd -g staff -G staff -M -d /mnt/ak20-Bk/Bk2/ak23/home/git -u 4896 git
- - echo
  - echo 'QEMU LAM Alaska Report user-data for this instance (CloudInit directives)'
  - echo
  - cat /var/lib/cloud/instances/lam0/user-data.txt
  - echo
  - echo 'QEMU LAM Alaska Installing gci.lam1.us web site'
  - git clone https://gitlab.com/aws-lam/gci.git /var/www/gci
- - sh -c "cd /var/www/gci;git remote set-url origin git@gitlab.com:aws-lam/gci"
+ - sh -c "cd /var/www/gci;git remote set-url --push origin git@gitlab.com:aws-lam/gci"
  - sh -c "cd /var/www/gci;git remote rename origin gitlab"
  - sh -c "cd /var/www/gci;git remote add ak20 git@ak20:gci"
- - sh -c "cd /var/www/gci;git remote add github git@github.com:LAMurakami/gci"
+ - sh -c "cd /var/www/gci;git remote add github https://github.com/LAMurakami/gci.git"
+ - sh -c "cd /var/www/gci;git remote set-url --push github git@github.com:LAMurakami/gci"
  - sh -c "cd /var/www/gci;git checkout -b $keyName"
  - sh -c "cd /var/www/gci;git tag -a -m 'QEMU LAM Initialization' b0-$keyName"
  - echo
- - echo 'QEMU LAM Alaska Installing aws.lam1.us web site'
- - /var/www/gci/lam-gitlab-clone.bash aws $keyName
- - echo
  - echo 'QEMU LAM Add LAM Alaska LAN machines to /etc/hosts'
- - cat /var/www/aws/etc/hosts-lam-ak-lan.txt >> /etc/hosts
+ - cat /var/www/gci/etc/hosts-lam-ak-lan.txt >> /etc/hosts
  - echo
  - echo 'QEMU LAM Alaska Adding nfs4 mount to ak20:/mnt/ak20-ext4 and ak20:/mnt/ak20-Bk'
  - mkdir /mnt/ak20-ext4 /mnt/ak20-Bk
@@ -97,13 +91,8 @@ runcmd:
  - df -Th --exclude-type=tmpfs --exclude-type=devtmpfs
  - echo
  - echo 'QEMU LAM Installing fedora bash resources for fedora user'
- - tar -xzf /mnt/ak20-ext4/Install/lam-fedora/fedora.tgz --directory /home/fedora
- - echo
- - echo 'QEMU LAM Copy ssh key root'
- - cp /home/fedora/.ssh/git_ak20_id_rsa /root/.ssh
- - echo 'Host localhost' >> /root/.ssh/config
- - echo 'IdentityFile /root/.ssh/git_ak20_id_rsa' >> /root/.ssh/config
- - chmod 600 /root/.ssh/config
+ - cp /mnt/ak20-Bk/Bk2/ak19/home/lam/.bashrc /home/fedora
+ - cp /mnt/ak20-Bk/Bk2/ak19/home/lam/.bash_aliases /home/fedora
  - echo
  - echo 'QEMU LAM Report kernel version'
  - uname -a
@@ -124,31 +113,13 @@ runcmd:
  - echo 'QEMU LAM Install glances for fedora'
  - dnf -y install glances vim-enhanced
  - echo
- - echo 'QEMU LAM Cloud Guest motd'
- - ln -s /var/www/aws/etc/update-motd.d/51-cloudguest /etc/update-motd.d
- - echo
- - echo 'QEMU LAM Listen for ssh connections on alternate port 55520 and add ssh Banner'
- - cp /mnt/ak20-Bk/Bk2/aws/efs/Amazon-Linux-2023/sshd_config /etc/ssh/sshd_config
- - ln -s /var/www/aws/etc/ssh/Banner.txt /etc/ssh
- - systemctl restart sshd
- - echo
- - echo 'QEMU LAM configure aws-lam IPv4 access including IPv6 tunnels'
- - cp /var/www/aws/etc/ssh/ssh_config.d/aws-lam.conf /etc/ssh/ssh_config.d
- - cp /var/www/aws/etc/profile.d/ssh_tunnel.sh /etc/profile.d
- - echo
  - echo 'QEMU LAM ***** Secure site *****'
  - echo
  - echo 'QEMU LAM Install Let-s Encrypt certificates for TLS encryption (HTTPS)'
  - tar -xzf /mnt/ak20-Bk/Bk2/ak20/letsencrypt.tgz --directory /etc
  - echo
- - echo 'QEMU LAM Install no-ssl web site'
- - /var/www/gci/lam-gitlab-clone.bash no-ssl $keyName
- - sed -i 's|aws.lam1.us|fedora.lam1.us|' /var/www/no-ssl/no-ssl_apache2.conf
- - echo
  - echo 'QEMU LAM Alaska Installing z.lam1.us web site'
  - /var/www/gci/lam-gitlab-clone.bash z $keyName
- - echo
- - echo 'QEMU LAM Replace main apache2 configuration with no-ssl configuration'
  - echo
  - echo 'QEMU LAM Install lam web site'
  # Extract lam from archive that includes MediWiki
@@ -163,23 +134,11 @@ runcmd:
  - tar -xzf /mnt/ak20-ext4/Install/QEMU/Fedora-42/which-v2.23-man-fix-fedora-42-1-x86.tgz --directory /usr/local
  - cp /var/www/lam/etc/profile.d/which2.sh /etc/profile.d
  - echo
- - echo 'QEMU LAM Update from default to LAM ubuntu web configuration'
- - sed -i "s|aws|fedora|" /var/www/no-ssl/apache2.conf
- - echo
  - echo 'QEMU LAM create Multicount directory'
  - mkdir /var/www/Multicount
  - chmod 775 /var/www/Multicount
  - echo
- - echo 'QEMU LAM Install LAM perl modules'
- - mkdir -p /usr/local/share/perl5/5.42
- - ln -s /var/www/no-ssl/site_perl-LAM /usr/local/share/perl5/5.42/LAM
- - echo
  - chmod a+rx /var/log/httpd
- - echo
- - echo 'QEMU LAM Update main apache2 configuration'
- - cp /var/www/aws/Amazon-Linux-2-httpd.conf /etc/httpd/conf/httpd.conf
- - sed -i 's|lama.ServerAdmin|fedora.ServerAdmin|' /etc/httpd/conf/httpd.conf
- - echo
  - echo 'QEMU LAM Update apache2 ssl configuration'
  - rm /etc/httpd/conf.d/ssl.conf
  - ln -s /var/www/lam/ssl.conf /etc/httpd/conf.d/ssl.conf
@@ -192,12 +151,6 @@ runcmd:
  - echo 'QEMU LAM enable and start MariaDB'
  - systemctl enable mariadb
  - systemctl start mariadb
- - echo
- - echo 'QEMU LAM Install gitweb after apache has been configured'
- - dnf -y install gitweb
- - sed -i '1 s|Alias /git /var/www/git|Alias /gitweb /var/www/git|' /etc/httpd/conf.d/gitweb.conf
- - cp /var/www/aws/etc/gitweb.conf /etc/gitweb.conf
- - sed -i "s|/mnt/efs/git|/mnt/ak20-Bk/Bk2/ak23/home/git/|g" /etc/gitweb.conf
  - echo
  - echo 'QEMU LAM Creating {lam|Mediawiki} database and user'
  - mariadb --table < /var/www/lam/lam-user.sql
@@ -223,6 +176,52 @@ runcmd:
  - echo 'QEMU LAM Alaska Installing olnes.lam1.us web site'
  - /var/www/gci/lam-gitlab-clone.bash olnes $keyName
  - echo
+ - echo 'QEMU LAM Create lam murakami staff credentials.'
+ - /var/www/lam/Create-lam-murakami-staff.bash
+ - echo
+ - echo 'QEMU LAM Create git user'
+ - useradd -g staff -G staff -M -d /mnt/ak20-ext4/git -u 4896 git
+ - echo
+ - echo 'QEMU LAM ***** After lam murakami git users created *****'
+ - echo
+ - echo 'QEMU LAM Installing no-ssl Apache configuration'
+ - git config --system --add safe.directory /mnt/ak20-ext4/git/no-ssl.git
+ - git clone /mnt/ak20-ext4/git/no-ssl.git /var/www/no-ssl
+ - sed -i 's|aws.lam1.us|fedora.lam1.us|' /var/www/no-ssl/no-ssl_apache2.conf
+ - echo
+ - echo 'QEMU LAM Update from default to LAM ubuntu web configuration'
+ - sed -i "s|aws|fedora|" /var/www/no-ssl/apache2.conf
+ - echo
+ - echo 'QEMU LAM Install LAM perl modules'
+ - mkdir -p /usr/local/share/perl5/5.42
+ - ln -s /var/www/no-ssl/site_perl-LAM /usr/local/share/perl5/5.42/LAM
+ - echo
+ - echo 'QEMU LAM Alaska Installing aws.lam1.us web site'
+ - git config --system --add safe.directory /mnt/ak20-ext4/git/aws.git
+ - git clone /mnt/ak20-ext4/git/aws.git /var/www/aws
+ - echo
+ - echo 'QEMU LAM Cloud Guest motd'
+ - ln -s /var/www/aws/etc/update-motd.d/51-cloudguest /etc/update-motd.d
+ - echo
+ - echo 'QEMU LAM Listen for ssh connections on alternate port 55520 and add ssh Banner'
+ - cp /mnt/ak20-Bk/Bk2/aws/efs/Amazon-Linux-2023/sshd_config /etc/ssh/sshd_config
+ - ln -s /var/www/aws/etc/ssh/Banner.txt /etc/ssh
+ - systemctl restart sshd
+ - echo
+ - echo 'QEMU LAM configure aws-lam IPv4 access including IPv6 tunnels'
+ - cp /var/www/aws/etc/ssh/ssh_config.d/aws-lam.conf /etc/ssh/ssh_config.d
+ - cp /var/www/aws/etc/profile.d/ssh_tunnel.sh /etc/profile.d
+ - echo
+ - echo 'QEMU LAM Update main apache2 configuration'
+ - cp /var/www/aws/Amazon-Linux-2-httpd.conf /etc/httpd/conf/httpd.conf
+ - sed -i 's|lama.ServerAdmin|fedora.ServerAdmin|' /etc/httpd/conf/httpd.conf
+ - echo
+ - echo 'QEMU LAM Install gitweb after apache has been configured'
+ - dnf -y install gitweb
+ - sed -i '1 s|Alias /git /var/www/git|Alias /gitweb /var/www/git|' /etc/httpd/conf.d/gitweb.conf
+ - cp /var/www/aws/etc/gitweb.conf /etc/gitweb.conf
+ - sed -i "s|/mnt/efs/git|/mnt/ak20-ext4/git/|g" /etc/gitweb.conf
+ - echo
  - echo 'QEMU LAM ***** Final Initialization Steps *****'
  - echo
  - echo 'QEMU LAM add apache group to fedora'
@@ -234,9 +233,6 @@ runcmd:
  - echo
  - echo 'QEMU LAM Activate aws and additional sites'
  - /var/www/gci/qemu-lam-apache2-sites-configuration-Fedora.bash
- - echo
- - echo 'QEMU LAM commit git changes from initialization'
- - /var/www/aws/AWS-LAM-git-commit.bash $keyName lam no-ssl
  - echo
  - echo 'QEMU LAM systemctl start httpd'
  - systemctl start httpd
@@ -255,12 +251,6 @@ runcmd:
  - echo
  - echo 'QEMU LAM Update root login message.'
  - sed -i 's|Please login as the user |Please login as \\"lam\\", \\"murakami\\" or |' /root/.ssh/authorized_keys
- - echo
- - echo 'QEMU LAM Add git_ak20_id_rsa to root authorized_keys'
- - cat /var/www/lam/root/git_ak20_id_rsa.pub >> /root/.ssh/authorized_keys
- - echo
- - echo 'QEMU LAM Create lam murakami staff credentials.'
- - /var/www/lam/Create-lam-murakami-staff.bash
  - echo
  - echo 'QEMU LAM Change ownership of /var/www'
  - chown -R lam:apache /var/www
