@@ -129,8 +129,8 @@ runcmd:
  - systemctl restart ssh
  - echo
  - echo 'QEMU LAM Alaska Installing ubuntu user bash resources'
- - cp /mnt/ak20-Bk/Bk2/ak19/home/lam/.bashrc /home/debian
- - cp /mnt/ak20-Bk/Bk2/ak19/home/lam/.bash_aliases /home/debian
+ - cp /mnt/ak20-Bk/Bk2/ak19/home/lam/.bashrc /home/ubuntu
+ - cp /mnt/ak20-Bk/Bk2/ak19/home/lam/.bash_aliases /home/ubuntu
  - echo
  - echo 'QEMU LAM ***** Secure site *****'
  - echo
