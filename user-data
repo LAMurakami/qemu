@@ -154,9 +154,9 @@ runcmd:
  - echo
  - echo 'QEMU LAM Creating {lam|Mediawiki} database and user'
  - mariadb --table < /var/www/lam/lam-user.sql
- - echo 'QEMU LAM Restore latest lam database backup from AWS S3'
+ - echo 'QEMU LAM Restore latest lam database backup from ak20-Bk'
  - cat /mnt/ak20-Bk/Bk2/ak20/Bk-20-MySQL.lam.sql.gz | gunzip -c | mariadb --user=lam lam
- - echo 'QEMU LAM Restore latest LAM Alaska MediaWiki database backup from AWS S3'
+ - echo 'QEMU LAM Restore latest LAM Alaska MediaWiki database backup from ak20-Bk'
  - cat /mnt/ak20-Bk/Bk2/ak20/Bk-20-MySQL.wikidb.sql.gz | gunzip -c | mariadb --user=lam wikidb
  - echo
  - echo 'QEMU LAM ***** Additional sites *****'
