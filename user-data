@@ -236,7 +236,6 @@ runcmd:
  - echo
  - echo 'QEMU LAM Alaska Set lam as owner of /var/www'
  - chown -R lam:www-data /var/www
- - chown lam:staff /mnt/ak20-ext4 /mnt/ak20-Bk
  - chown -R ubuntu:ubuntu /home/ubuntu
  - echo
  - echo 'QEMU LAM Refreshing lam database'
