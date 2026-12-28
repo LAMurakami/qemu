@@ -31,9 +31,9 @@ runcmd:
  - echo 'QEMU LAM Alaska Adding a swap partition'
  - echo 'UUID=b1fe1a15-b4f4-446b-b277-a2b8dade48ca swap swap defaults 0 0' >> /etc/fstab
  - swapon --all
- - free
+ - free -h
  - echo 'QEMU LAM swap space in use'
- - swapon -s
+ - swapon --show
  - echo
  - echo 'QEMU LAM Update packages to latest'
  - dnf -y update
