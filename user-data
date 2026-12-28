@@ -59,8 +59,7 @@ runcmd:
  - ssh-keyscan -t ed25519 localhost >> /etc/ssh/ssh_known_hosts
  - echo
  - echo 'QEMU LAM Install some packages for LAM Alaska'
- - export DEBIAN_FRONTEND=noninteractive
- - apt-get install --yes rcs mailutils swish++ libio-captureoutput-perl libcgi-pm-perl libdbi-perl libdbd-mysql-perl texlive lynx apache2-doc libapache2-mod-perl2 libbsd-resource-perl libapache2-reload-perl apache2-suexec-custom x11-apps whois libgtk2.0-0 plocate
+ - sh -c "export DEBIAN_FRONTEND=noninteractive ; apt-get install --yes rcs mailutils swish++ libio-captureoutput-perl libcgi-pm-perl libdbi-perl libdbd-mysql-perl texlive lynx apache2-doc libapache2-mod-perl2 libbsd-resource-perl libapache2-reload-perl apache2-suexec-custom x11-apps whois libgtk2.0-0 plocate"
  - echo
  - echo 'QEMU LAM Install php including apache2 mod'
  - apt-get install --yes php php-gd php8.3-xml php-mysql libapache2-mod-php php-mbstring php-intl php-apcu
