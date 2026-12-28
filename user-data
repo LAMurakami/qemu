@@ -23,7 +23,7 @@ package_update: true
 package_upgrade: true
 
 ssh_authorized_keys:
- - ssh-rsa AAAAB3NzaC1yc2EAAAABIwAAAYEAnNqVrt71AKSIMmSAIONBx4jIEK0IIZF5fSAaB9kI4oOK+t7aSTKAZwwgKHWJ536XFdR3Ql5Xi0r2CuUEf1GVEagAxLZTXRuim5UGmS63rfSxGwq9JQVg5WDbN5ilnGxSmqsD77SApvmffcO/T2zZWd+rrjMWWRi9zQwRdQRm60bc69ajJbjIJd8SCXIggUPzTkUz5Sca7dhdffcMpGR9bdexFln+YSli1ohtvs2zVBM4ncpufGS+Auax8+gQNr32QeSszlKuKsXYorZ9gl+Z8s62mX5yCXIrH2hWoHsCTUX38iVM8/wI6sPVosarkng7mPOOQLy5k50Y0cb9FRQGlrvmQqsc3fI7tC1fblhKL0HaY844kIZRHwFuOI04ik+b8Swdjed6+FH/RIKppuOY+qfdmv8gcX4ZhpbKg+JN+u5Xy5awpUFqhsbBdCz0MvLNPKEbDNCFokX8nL0HqGeABk2DOJ1+IOFz5pIiCL31LTVGTQ0AwXp3nkaHZykJNrcB Authentication from lam@laptop.lam1.us
+ - ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQCaV5F+/XJcvBO8OsDjou+PUOwSWbym8fnv9Myvpz6bxR4ZrR5OxGUE0Fz4dkBAvzZwauVqrRyeVxSjN1iAJSPSu1pjGHyk0+WXOjFZl2mnpdvlaGawmBppZxXDqDFKCS299ebULta4Skpi6VgZLdBPAKh81LfR67rT0g4GfBrulmuqbF4JMroPTIumaeYatHkbbkZs9+cygB8CaVfHCXeq4F23fO3nZdN3uwT12Myf0ENrq+GMUzo6WI5dEILnhR8yFr7LWjNCyww8s6KQUWzUaaSjJonRHXvrzY3iC5N1qmOCVTuPcTJ+FHQcnArK3nlcpfINqCb5R3y1LtlqXTROEH7PIS+3/3Sc/wRvAmwhE6bJY33FzxIYDwAA9HkiYP2rZNr+SF98pCdIaUSB7pCNJ+hq3APYxdXBprTRc6eYKgFfozhb8TNFAvmpLB+hKODce1sSEqD83vj1VMJAe+n9hJHcrWjMBdCRJ4YovzTih0lFC871vyu1pIhYbAd9pxzYU4yz8R6+pCKQ/6DKRZi+nniN9pAExowJrWq6vM7IDVYVq0vshdsPQ0KTp0/lVpzkITiT+3Z76aBwYGIMrn88plusGH+mKClErPy681POWE8J6m+ujTESPbr7DtHpVyaakZuj3Nx0Z9tfgxuVI48VT9YgjriRy7bem8bW2psf5w== mint@ak19
 
 packages:
  - rcs
@@ -79,8 +79,8 @@ runcmd:
  - echo 'QEMU LAM Alaska Adding a swap partition'
  - echo 'UUID=b1fe1a15-b4f4-446b-b277-a2b8dade48ca swap swap defaults 0 0' >> /etc/fstab
  - swapon --all
- - free
- - swapon -s
+ - free -h
+ - swapon --show
  - echo
  - echo 'QEMU LAM Alaska Install texlive after swap is enabled'
  - apt-get install -y texlive
@@ -99,27 +99,16 @@ runcmd:
  - echo
  - echo 'QEMU LAM Alaska Installing gci.lam1.us web site'
  - git clone https://gitlab.com/aws-lam/gci.git /var/www/gci
- - sh -c "cd /var/www/gci;git remote set-url origin git@gitlab.com:aws-lam/gci"
+ - sh -c "cd /var/www/gci;git remote set-url --push origin git@gitlab.com:aws-lam/gci"
  - sh -c "cd /var/www/gci;git remote rename origin gitlab"
  - sh -c "cd /var/www/gci;git remote add ak20 git@ak20:gci"
- - sh -c "cd /var/www/gci;git remote add github git@github.com:LAMurakami/gci"
+ - sh -c "cd /var/www/gci;git remote add github https://github.com/LAMurakami/gci.git"
+ - sh -c "cd /var/www/gci;git remote set-url --push github git@github.com:LAMurakami/gci"
  - sh -c "cd /var/www/gci;git checkout -b $keyName"
  - sh -c "cd /var/www/gci;git tag -a -m 'QEMU LAM Initialization' b0-$keyName"
  - echo
- - echo 'QEMU LAM Alaska Installing aws.lam1.us web site'
- - /var/www/gci/lam-gitlab-clone.bash aws $keyName
- - echo
- - echo 'QEMU LAM Add LAM Alaska LAN machines to /etc/hosts'
- - cat /var/www/aws/etc/hosts-lam-ak-lan.txt >> /etc/hosts
- - echo
- - echo 'QEMU LAM Alaska Cloud Guest motd'
- - ln -s /var/www/aws/etc/update-motd.d/51-cloudguest /etc/update-motd.d
- - echo
  - echo 'QEMU LAM Alaska Check US Alaska local time for this system'
  - ls -lF --time-style=long-iso /etc/localtime
- - echo
- - echo 'QEMU LAM Installing no-ssl Apache configuration'
- - /var/www/gci/lam-gitlab-clone.bash no-ssl $keyName
  - echo
  - echo 'QEMU LAM Alaska Installing z.lam1.us web site'
  - /var/www/gci/lam-gitlab-clone.bash z $keyName
@@ -139,28 +128,8 @@ runcmd:
  - echo 'QEMU LAM Alaska Installing olnes.lam1.us web site'
  - /var/www/gci/lam-gitlab-clone.bash olnes $keyName
  - echo
- - echo 'QEMU LAM Replace main apache2 configuration with no-ssl configuration'
- - rm /etc/apache2/apache2.conf
- - cp -p /var/www/no-ssl/apache2.conf /etc/apache2/apache2.conf
- - echo
- - echo 'QEMU LAM Use updated dir, alias and autoindex modules'
- - rm /etc/apache2/mods-available/alias.conf
- - rm /etc/apache2/mods-available/autoindex.conf
- - rm /etc/apache2/mods-available/dir.conf
- - a2enmod rewrite
- - ln -s /var/www/no-ssl/no-ssl_alias.conf /etc/apache2/mods-available/alias.conf
- - ln -s /var/www/no-ssl/no-ssl_autoindex.conf /etc/apache2/mods-available/autoindex.conf
- - ln -s /var/www/no-ssl/no-ssl_dir.conf /etc/apache2/mods-available/dir.conf
- - echo
- - echo 'QEMU LAM Update from default to LAM ubuntu web configuration'
- - sed -i "s|aws|ubuntu|" /etc/apache2/apache2.conf
- - echo
- - echo 'QEMU LAM Configuring perl to include LAM perl modules'
- - mkdir /usr/local/lib/site_perl
- - ln -s /var/www/no-ssl/site_perl-LAM /usr/local/lib/site_perl/LAM
- - echo
- - echo 'QEMU LAM Enable x11 forwarding over ssh for sudo'
- - ln -s /var/www/no-ssl/xauthority.sh /etc/profile.d
+ - echo 'QEMU LAM Add LAM Alaska LAN machines to /etc/hosts'
+ - cat /var/www/gci/etc/hosts-lam-ak-lan.txt >> /etc/hosts
  - echo
  - echo 'QEMU LAM ***** Use private LAM Alaska resources *****'
  - echo
@@ -175,9 +144,6 @@ runcmd:
  - tar -xzf /mnt/ak20-Bk/Bk2/aws/efs/aws-lam1-ubuntu/which-v2.23-man-fix-Ubuntu-24-04-x86.tgz --directory /usr/local
  - file /usr/local/bin/which
  - echo
- - echo "LAM AWS Use GNU which function for bash users"
- - cp /var/www/aws/etc/profile.d/which2.sh /etc/profile.d
- - echo
  - echo 'QEMU LAM Alaska Installing GNU tnef 1.4.18 compiled for Ubuntu Server 22.04'
  - tar -xzf /mnt/ak20-Bk/Bk2/aws/efs/aws-lam1-ubuntu/tnef-Ubuntu-22-04.tgz --directory /usr/local
  - file /usr/local/bin/tnef
@@ -187,15 +153,11 @@ runcmd:
  - echo
  - echo 'QEMU LAM Alaska Listen for ssh connections on alternate port 55520 and add ssh Banner'
  - cp /mnt/ak20-Bk/Bk2/aws/efs/aws-lam1-ubuntu/sshd_config /etc/ssh
- - ln -s /var/www/aws/etc/ssh/Banner.txt /etc/ssh
+ - ln -s /var/www/gci/etc/ssh/Banner.txt /etc/ssh
  - echo
  - echo 'QEMU LAM Omit hashing of new known host entries'
  - sed -i '/HashKnownHosts/d' /etc/ssh/ssh_config
  - systemctl restart sshd
- - echo
- - echo 'QEMU LAM configure aws-lam IPv4 access including IPv6 tunnels'
- - cp /var/www/aws/etc/ssh/ssh_config.d/aws-lam.conf /etc/ssh/ssh_config.d
- - cp /var/www/aws/etc/profile.d/ssh_tunnel.sh /etc/profile.d
  - echo
  - echo 'QEMU LAM Alaska Installing ubuntu user bash resources'
  - tar -xzf /mnt/ak20-ext4/Install/lam-ubuntu/ubuntu.tgz --directory /home/ubuntu
@@ -236,34 +198,68 @@ runcmd:
  - echo 'QEMU LAM Update root login message.'
  - sed -i 's|Please login as the user |Please login as \\"lam\\", \\"murakami\\" or |' /root/.ssh/authorized_keys
  - echo
- - echo 'QEMU LAM Add git_ak20_id_rsa to root authorized_keys'
- - cat /var/www/lam/root/git_ak20_id_rsa.pub >> /root/.ssh/authorized_keys
- - echo
  - echo 'QEMU LAM Create git user'
- - useradd -g staff -G staff -M -d /mnt/ak20-Bk/Bk2/ak23/home/git -u 4896 git
+ - useradd -g staff -G staff -M -d /mnt/ak20-ext4/git -u 4896 git
+ - echo
+ - echo 'QEMU LAM Creating {lam|Mediawiki} database and user'
+ - mariadb --table < /var/www/lam/lam-user.sql
+ - echo
+ - echo
+ - echo 'QEMU LAM ***** After lam murakami git users created *****'
+ - echo
+ - echo 'QEMU LAM Installing no-ssl Apache configuration'
+ - git config --system --add safe.directory /mnt/ak20-ext4/git/no-ssl.git
+ - git clone /mnt/ak20-ext4/git/no-ssl.git /var/www/no-ssl
+ - echo 'QEMU LAM Replace main apache2 configuration with no-ssl configuration'
+ - rm /etc/apache2/apache2.conf
+ - cp -p /var/www/no-ssl/apache2.conf /etc/apache2/apache2.conf
+ - echo
+ - echo 'QEMU LAM Use updated dir, alias and autoindex modules'
+ - rm /etc/apache2/mods-available/alias.conf
+ - rm /etc/apache2/mods-available/autoindex.conf
+ - rm /etc/apache2/mods-available/dir.conf
+ - a2enmod rewrite
+ - ln -s /var/www/no-ssl/no-ssl_alias.conf /etc/apache2/mods-available/alias.conf
+ - ln -s /var/www/no-ssl/no-ssl_autoindex.conf /etc/apache2/mods-available/autoindex.conf
+ - ln -s /var/www/no-ssl/no-ssl_dir.conf /etc/apache2/mods-available/dir.conf
+ - echo
+ - echo 'QEMU LAM Update from default to LAM ubuntu web configuration'
+ - sed -i "s|aws|ubuntu|" /etc/apache2/apache2.conf
+ - echo
+ - echo 'QEMU LAM Configuring perl to include LAM perl modules'
+ - mkdir /usr/local/lib/site_perl
+ - ln -s /var/www/no-ssl/site_perl-LAM /usr/local/lib/site_perl/LAM
+ - echo
+ - echo 'QEMU LAM Enable x11 forwarding over ssh for sudo'
+ - ln -s /var/www/no-ssl/xauthority.sh /etc/profile.d
+ - echo
+ - echo 'QEMU LAM Alaska Installing aws.lam1.us web site'
+ - git config --system --add safe.directory /mnt/ak20-ext4/git/aws.git
+ - git clone /mnt/ak20-ext4/git/aws.git /var/www/aws
+ - echo
+ - echo 'QEMU LAM Alaska Cloud Guest motd'
+ - ln -s /var/www/aws/etc/update-motd.d/51-cloudguest /etc/update-motd.d
+ - echo
+ - echo "LAM AWS Use GNU which function for bash users"
+ - cp /var/www/aws/etc/profile.d/which2.sh /etc/profile.d
+ - echo
+ - echo 'QEMU LAM configure tunnel aliases'
+ - cp /var/www/aws/etc/profile.d/ssh_tunnel.sh /etc/profile.d
+ - echo 'QEMU LAM ***** Final Initialization Steps *****'
+ - echo
+ - echo 'QEMU LAM Activate aws and additional sites'
+ - /var/www/gci/qemu-lam-apache2-sites-configuration-Debian-Ubuntu.bash
+ - echo
+ - echo 'QEMU LAM Alaska Set lam as owner of /var/www'
+ - chown -R lam:www-data /var/www
+ - chown -R ubuntu:ubuntu /home/ubuntu
  - echo
  - echo 'QEMU LAM Create Multicount directory'
  - mkdir /var/www/Multicount
  - chown lam:www-data /var/www/Multicount
  - chmod 775 /var/www/Multicount
  - echo
- - echo 'QEMU LAM Creating {lam|Mediawiki} database and user'
- - mariadb --table < /var/www/lam/lam-user.sql
- - echo
- - echo 'QEMU LAM ***** Final Initialization Steps *****'
- - echo
- - echo 'QEMU LAM Activate aws and additional sites'
- - /var/www/gci/qemu-lam-apache2-sites-configuration-Debian-Ubuntu.bash
- - echo
- - echo 'QEMU LAM commit git changes from initialization'
- - /var/www/aws/AWS-LAM-git-commit.bash $keyName no-ssl
- - echo
- - echo 'QEMU LAM Alaska Set lam as owner of /var/www'
- - chown -R lam:www-data /var/www
- - chown lam:staff /mnt/ak20-ext4 /mnt/ak20-Bk
- - chown -R ubuntu:ubuntu /home/ubuntu
- - echo
- - echo 'QEMU LAM Refreshing lam database'
+ - echo 'QEMU LAM Refreshing lam and wikidb databases'
  - cat /mnt/ak20-Bk/Bk2/ak20/Bk-20-MySQL.lam.sql.gz | gunzip -c | mariadb --user=lam lam
  - cat /mnt/ak20-Bk/Bk2/ak20/Bk-20-MySQL.wikidb.sql.gz | gunzip -c | mariadb --user=lam wikidb
  - echo
@@ -274,7 +270,7 @@ runcmd:
  - apt-get install -y gitweb
  - a2disconf gitweb
  - cp /var/www/aws/etc/gitweb.conf /etc/gitweb.conf
- - sed -i "s|/mnt/efs/git|/mnt/ak20-Bk/Bk2/ak23/home/git/|g" /etc/gitweb.conf
+ - sed -i "s|/mnt/efs/git|/mnt/ak20-ext4/git/|g" /etc/gitweb.conf
  - systemctl restart apache2
  - echo
  - echo 'QEMU LAM Alaska Final Cloud-init etckeeper commit'
