@@ -43,7 +43,7 @@ instance can use a program compiled on an Amazon instance running
 Ubuntu 22.04 with the same architecture.
 
 Both the RAW swap drive image and the cow2 OS bootable image files
-are on the ak19 SSD drive for better performance.
+are on the ak23 SSD drive for better performance.
 
 I use QEMU with a bridge configuraton that allows the instance to
 get it's own IP address on the LAN.
