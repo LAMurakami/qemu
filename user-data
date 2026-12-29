@@ -25,6 +25,12 @@ package_upgrade: true
 ssh_authorized_keys:
  - ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQCaV5F+/XJcvBO8OsDjou+PUOwSWbym8fnv9Myvpz6bxR4ZrR5OxGUE0Fz4dkBAvzZwauVqrRyeVxSjN1iAJSPSu1pjGHyk0+WXOjFZl2mnpdvlaGawmBppZxXDqDFKCS299ebULta4Skpi6VgZLdBPAKh81LfR67rT0g4GfBrulmuqbF4JMroPTIumaeYatHkbbkZs9+cygB8CaVfHCXeq4F23fO3nZdN3uwT12Myf0ENrq+GMUzo6WI5dEILnhR8yFr7LWjNCyww8s6KQUWzUaaSjJonRHXvrzY3iC5N1qmOCVTuPcTJ+FHQcnArK3nlcpfINqCb5R3y1LtlqXTROEH7PIS+3/3Sc/wRvAmwhE6bJY33FzxIYDwAA9HkiYP2rZNr+SF98pCdIaUSB7pCNJ+hq3APYxdXBprTRc6eYKgFfozhb8TNFAvmpLB+hKODce1sSEqD83vj1VMJAe+n9hJHcrWjMBdCRJ4YovzTih0lFC871vyu1pIhYbAd9pxzYU4yz8R6+pCKQ/6DKRZi+nniN9pAExowJrWq6vM7IDVYVq0vshdsPQ0KTp0/lVpzkITiT+3Z76aBwYGIMrn88plusGH+mKClErPy681POWE8J6m+ujTESPbr7DtHpVyaakZuj3Nx0Z9tfgxuVI48VT9YgjriRy7bem8bW2psf5w== mint@ak19
 
+# Do not Log fingerprints of user SSH keys
+no_ssh_fingerprints: true
+
+ssh:
+  emit_keys_to_console: false
+
 packages:
  - rcs
  - nfs-common
@@ -284,6 +290,9 @@ runcmd:
  - echo
  - echo 'QEMU LAM Alaska List Installed Packages information'
  - dpkg -l
+ - echo
+ - echo 'QEMU LAM Disable cloud-init service after this first boot completes'
+ - touch /etc/cloud/cloud-init.disabled
  - echo
  - echo 'QEMU LAM cloud-init complete'
  - echo
